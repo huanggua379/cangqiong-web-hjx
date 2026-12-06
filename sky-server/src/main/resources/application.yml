@@ -58,5 +58,5 @@ sky:
     user-ttl: 7200000000000000000
     user-token-name: authentication
   wechat:
-    appid: ${sky.wechat.appid}
-    secret: ${sky.wechat.secret}
+    appid: ${WECHAT_APPID:}
+    secret: ${WECHAT_SECRET:}
