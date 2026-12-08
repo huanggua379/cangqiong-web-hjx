@@ -10,9 +10,11 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 菜品管理
@@ -25,7 +27,8 @@ public class DishController {
 
     @Autowired
     private DishService dishService;
-
+    @Autowired
+    private RedisTemplate redisTemplate;
     /**
      * 新增菜品
      *
@@ -37,6 +40,8 @@ public class DishController {
     public Result save(@RequestBody DishDTO dishDTO) {
         log.info("新增菜品：{}", dishDTO);
         dishService.saveWithFlavor(dishDTO);//后绪步骤开发
+        String key="dish_"+dishDTO.getCategoryId();
+        clean(key);
         return Result.success();
     }
     @GetMapping("/page")
@@ -49,6 +54,7 @@ return Result.success(pageResult);
     public Result delete(@RequestParam List<Long> ids){
         log.info("菜品批量删除:{}",ids);
         dishService.deleteBatch(ids);
+    clean("dish_*");
 return Result.success();
     }
     @GetMapping("/{id}")
@@ -61,6 +67,11 @@ return Result.success();
     public Result update(@RequestBody DishDTO dishDTO ){
         log.info("修改菜品：{}",dishDTO);
         dishService.updateWithFavor(dishDTO);
+        clean("dish_*");
         return Result.success();
+    }
+    public void clean(String pattern){
+        Set keys= redisTemplate.keys(pattern);
+        redisTemplate.delete(keys);
     }
 }
