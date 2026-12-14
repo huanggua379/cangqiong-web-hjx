@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/user/shoppiingCart")
+@RequestMapping("/user/shoppingCart")
 @Slf4j
 public class ShoppingCartController {
 @Autowired

@@ -26,4 +26,96 @@
         ,#{orders.tablewareStatus}
         )
     </insert>
+
+    <select id="pageQuery" resultType="com.sky.entity.Orders">
+        select *
+        from orders
+        where user_id = #{userId}
+        <if test="status != null">
+            and status = #{status}
+        </if>
+        order by order_time desc, id desc
+    </select>
+
+    <update id="cancel">
+        update orders
+        set status = 6,
+            cancel_reason = '用户取消订单',
+            cancel_time = now()
+        where id = #{id}
+          and status in (1, 2)
+          and pay_status = 0
+    </update>
+
+    <select id="conditionSearch" resultType="com.sky.entity.Orders">
+        select * from orders
+        <where>
+            <if test="number != null and number != ''">
+                and number like concat('%', #{number}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="beginTime != null">
+                and order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and order_time &lt;= #{endTime}
+            </if>
+        </where>
+        order by order_time desc, id desc
+    </select>
+    <select id="overView" resultType="com.sky.vo.OrderStatisticsVO">
+        select count(case when status = 2 then 1 end) as toBeConfirmed,
+               count(case when status = 3 then 1 end) as confirmed,
+               count(case when status = 4 then 1 end) as deliveryInProgress
+        from orders
+        where status in (2, 3, 4)
+    </select>
+
+    <update id="confirm">
+        update orders set status = 3
+        where id = #{id} and status = 2
+    </update>
+
+    <update id="rejection">
+        update orders
+        set status = 6, rejection_reason = #{reason}, cancel_time = now()
+        where id = #{id} and status = 2
+    </update>
+
+    <update id="markRefunded">
+        update orders set pay_status = 2
+        where id = #{id} and status = 6 and pay_status = 1
+    </update>
+
+    <update id="adminCancel">
+        update orders
+        set status = 6, cancel_reason = #{reason}, cancel_time = now()
+        where id = #{id} and status in (1, 2, 3, 4)
+    </update>
+
+    <update id="delivery">
+        update orders set status = 4
+        where id = #{id} and status = 3
+    </update>
+
+    <update id="complete">
+        update orders set status = 5, delivery_time = now()
+        where id = #{id} and status = 4
+    </update>
+
+    <update id="update" parameterType="com.sky.entity.Orders">
+        update orders
+        set status = #{status},
+            cancel_reason = #{cancelReason},
+            cancel_time = #{cancelTime}
+        where id = #{id}
+          and status = 1
+          and pay_status = 0
+          and order_time &lt; date_sub(#{cancelTime}, interval 15 minute)
+    </update>
 </mapper>
