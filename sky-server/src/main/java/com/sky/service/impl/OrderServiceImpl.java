@@ -24,12 +24,15 @@ import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.websocket.WebSocketServer;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.HashMap;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,8 +40,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class OrderServiceImpl implements OrderService {
+
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     @Autowired
     private OrderMapper orderMapper;
@@ -302,5 +309,42 @@ if (addressBook==null){
         if (orderMapper.complete(id) != 1) {
             throw orderDecisionError(id);
         }
+    }
+
+    @Override
+    public void notifyNewOrder(Long id) {
+        validateOrderId(id);
+        Orders order = orderMapper.getById(id);
+        if (order == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        if (Orders.PAID.equals(order.getPayStatus()) && Orders.TO_BE_CONFIRMED.equals(order.getStatus())) {
+            sendOrderNotice(order, 1, "来单提醒，订单号：");
+        }
+    }
+
+    @Override
+    public void reminder(Long id) {
+        validateOrderId(id);
+        Orders order = orderMapper.getByIdAndUserId(id, BaseContext.getCurrentId());
+        if (order == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        Integer status = order.getStatus();
+        if (!Orders.PAID.equals(order.getPayStatus()) ||
+                !(Orders.TO_BE_CONFIRMED.equals(status) || Orders.CONFIRMED.equals(status)
+                        || Orders.DELIVERY_IN_PROGRESS.equals(status))) {
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+        sendOrderNotice(order, 2, "用户催单，订单号：");
+    }
+
+    private void sendOrderNotice(Orders order, int type, String title) {
+        Map<String, Object> message = new HashMap<>();
+        message.put("type", type);
+        message.put("orderId", order.getId());
+        message.put("content", title + order.getNumber());
+        log.info("推送订单提醒，类型：{}，订单ID：{}", type, order.getId());
+        webSocketServer.sendToAllClient(JSON.toJSONString(message));
     }
 }

@@ -37,4 +37,9 @@ public interface OrderService {
     void delivery(Long id);
 
     void complete(Long id);
+
+    // 在支付成功且订单状态提交后调用
+    void notifyNewOrder(Long id);
+
+    void reminder(Long id);
 }

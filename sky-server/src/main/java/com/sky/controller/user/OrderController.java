@@ -62,4 +62,11 @@ public class OrderController {
         orderService.repetition(id);
         return Result.success();
     }
+
+    @GetMapping("/reminder/{id}")
+    public Result<Void> reminder(@PathVariable("id") Long id) {
+        log.info("用户催单，订单ID：{}", id);
+        orderService.reminder(id);
+        return Result.success();
+    }
 }
