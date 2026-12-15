@@ -94,6 +94,7 @@ BeanUtils.copyProperties(dish,dishVO);
 dishVO.setFlavors(dishFlavors);
 return dishVO;
     }
+    @Transactional
     public void updateWithFavor(DishDTO dishDTO) {
         Dish dish=new Dish();
         BeanUtils.copyProperties(dishDTO,dish);
@@ -107,7 +108,6 @@ return dishVO;
             //向口味表插入n条数据
             dishFlavorMapper.insertBatch(flavors);//后绪步骤实现
         }
-        dishFlavorMapper.insertBatch(flavors);
     }
 
     public List<DishVO> listWithFlavor(Dish dish) {

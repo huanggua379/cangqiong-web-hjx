@@ -16,10 +16,10 @@ public class OrderTask {
 
     @Autowired
     private OrderMapper orderMapper;
-@Scheduled(cron = "0 * * * * ? ")
+@Scheduled(cron = "0 * * * * ?")
 public void processTimeoutOrder0(){
     log.info("处理超时订单0:{}", LocalDateTime.now());
-    LocalDateTime time = LocalDateTime.now().plusMinutes(-15);
+    LocalDateTime time = LocalDateTime.now().minusMinutes(15);
     List<Orders> ordersList = orderMapper.getByStatusAndOrderTimeLT(Orders.PENDING_PAYMENT, time);
     if(ordersList!=null&& ordersList.size()>0){
         for (Orders orders : ordersList) {
@@ -31,18 +31,13 @@ public void processTimeoutOrder0(){
     }
 }
 
-@Scheduled(cron = "0 0 1 * * ?")
-    public void  processDeliveryOrder(){
-    log.info("定时完成处于派送的订单：{}",LocalDateTime.now());
-    LocalDateTime time = LocalDateTime.now().plusMinutes(60);
-    List<Orders> ordersList = orderMapper.getByStatusAndOrderTimeLT(Orders.DELIVERY_IN_PROGRESS, time);
- if(ordersList!=null&& ordersList.size()>0){
-        for (Orders orders : ordersList) {
-            orders.setStatus(Orders.COMPLETED);
-            orders.setCancelReason("订单已完成");
-            orders.setCancelTime(LocalDateTime.now());
-            orderMapper.update(orders);
+    @Scheduled(cron = "0 0 1 * * ?")
+    public void processDeliveryOrder() {
+        log.info("定时完成处于派送的订单：{}", LocalDateTime.now());
+        LocalDateTime cutoff = LocalDateTime.now().minusHours(1);
+        List<Orders> ordersList = orderMapper.getByStatusAndOrderTimeLT(Orders.DELIVERY_IN_PROGRESS, cutoff);
+        for (Orders order : ordersList) {
+            orderMapper.complete(order.getId());
         }
     }
-}
 }

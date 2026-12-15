@@ -11,5 +11,5 @@ public interface OrderDetailMapper {
 
     List<OrderDetail> listByOrderIds(@Param("orderIds") List<Long> orderIds);
 
-    void insert(List<OrderDetail> orderDetailList);
+    void insert(@Param("orderDetailList") List<OrderDetail> orderDetailList);
 }

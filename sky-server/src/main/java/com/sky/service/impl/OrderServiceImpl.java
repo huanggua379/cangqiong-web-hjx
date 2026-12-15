@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -78,6 +79,10 @@ if (addressBook==null){
         orders.setNumber(String.valueOf(System.currentTimeMillis()));
         orders.setPhone(addressBook.getPhone());
         orders.setConsignee(addressBook.getConsignee());
+        orders.setAddress(Stream.of(addressBook.getProvinceName(), addressBook.getCityName(),
+                        addressBook.getDistrictName(), addressBook.getDetail())
+                .filter(StringUtils::hasText)
+                .collect(Collectors.joining()));
         orders.setUserId(userId);
         orderMapper.insert(orders);
         List<OrderDetail> orderDetailList=new ArrayList<>();

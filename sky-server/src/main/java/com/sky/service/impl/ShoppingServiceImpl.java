@@ -37,6 +37,7 @@ private SetmealMapper setmealMapper;
         if (list != null &&list.size()>0){
             ShoppingCart cart=list.get(0);
             cart.setNumber(cart.getNumber()+1);
+            shoppingCartMapper.updateNumberById(cart);
         }else {
 
             Long dishId=shoppingCartDTO.getDishId();

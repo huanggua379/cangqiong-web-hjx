@@ -26,7 +26,7 @@ public class SetmealController {
     @Autowired
     private RedisTemplate redisTemplate;
     @PostMapping
-    @CacheEvict(cacheNames = "setmealCache",key="#setmealDTO.id")
+    @CacheEvict(cacheNames = "setmealCache",key="#setmealDTO.categoryId")
     public Result save(@RequestBody SetmealDTO setmealDTO){
       log.info("新增套餐:{}",setmealDTO);
         setmealService.save(setmealDTO);
